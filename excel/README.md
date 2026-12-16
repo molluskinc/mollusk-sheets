@@ -21,9 +21,11 @@ Answers are cached in memory for the session (up to 6 hours).
 - Plain JavaScript, no bundler: `src/core.js` (copied from `../shared/mollusk-core.js`), `src/client.js`
   (async API client, cell batching, column jobs), `src/functions.js` (+ `functions.json` metadata written by
   hand), `src/taskpane.html|js|css`.
-- **Hosting**: every file must be served from `https://geocoder.mollusk.io/integrations/excel/`, i.e. the
+- **Hosting**: every file must be served from `https://geocoder.mollusk.io/addins/excel/`, i.e. the
   API's own origin. The API sends no CORS headers, so the add-in's `fetch` calls work only same-origin. Serving
-  it from another host would need CORS on the API first.
+  it from another host would need CORS on the API first. The site serves a copy of `src/` and `assets/` from
+  `web/addins/excel/` in molluskinc/mollusk-geocoder (PR #538), with a content policy that lets only that path
+  load Office.js and be framed by Office. After changing files here, copy them there again.
 
 ## Develop
 
@@ -45,7 +47,7 @@ manifest.xml`); CI runs only offline checks (`npm run check-manifests`).
 
 Nothing has been submitted. All of this is done by the owner.
 
-1. **Host the files** at `https://geocoder.mollusk.io/integrations/excel/` (taskpane.html, core.js, client.js,
+1. **Host the files** at `https://geocoder.mollusk.io/addins/excel/` (taskpane.html, core.js, client.js,
    functions.js, functions.json, taskpane.js, taskpane.css, assets/*). HTTPS with a valid certificate; no
    redirects on these URLs.
 2. **Replace the placeholder icons** in `assets/` (16, 32, 64, 80, 128 px; the 128 px one is the store icon)

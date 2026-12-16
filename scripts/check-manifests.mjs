@@ -14,7 +14,7 @@ if (v !== true) fail(`manifest.xml is not well-formed: ${JSON.stringify(v.err)}`
 const urls = [...xml.matchAll(/DefaultValue="(https?:[^"]+)"/g)].map((m) => m[1]);
 for (const u of urls) {
   if (!u.startsWith('https://')) fail(`not https: ${u}`);
-  const base = 'https://geocoder.mollusk.io/integrations/excel/';
+  const base = 'https://geocoder.mollusk.io/addins/excel/';
   if (u.startsWith(base)) {
     const file = u.slice(base.length);
     const local = file.startsWith('assets/') ? `excel/${file}` : `excel/src/${file}`;
