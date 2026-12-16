@@ -1,0 +1,27 @@
+{
+  "functions": [
+    {
+      "id": "GEOCODE",
+      "name": "GEOCODE",
+      "description": "Geocodes a US address. Returns latitude and longitude by default; a row without a point shows its match code first.",
+      "helpUrl": "https://geocoder.mollusk.io/docs",
+      "result": { "type": "any", "dimensionality": "matrix" },
+      "parameters": [
+        { "name": "address", "description": "One address on one line, such as \"10 Main St, Springfield, ZZ 00001\".", "type": "string", "dimensionality": "scalar" },
+        { "name": "fields", "description": "Optional. Comma-separated: lat, lon, formatted, code, accuracy, confidence, county_fips, parcel_id, mollusk_parcel_id, notes. Default \"lat,lon\".", "type": "string", "dimensionality": "scalar", "optional": true }
+      ]
+    },
+    {
+      "id": "REVERSE",
+      "name": "REVERSE",
+      "description": "Finds the US address at a coordinate. Returns the address by default.",
+      "helpUrl": "https://geocoder.mollusk.io/docs",
+      "result": { "type": "any", "dimensionality": "matrix" },
+      "parameters": [
+        { "name": "lat", "description": "Latitude.", "type": "number", "dimensionality": "scalar" },
+        { "name": "lng", "description": "Longitude.", "type": "number", "dimensionality": "scalar" },
+        { "name": "fields", "description": "Optional. Comma-separated: formatted, code, accuracy, distance_m, lat, lon, county_fips, parcel_id, mollusk_parcel_id, notes. Default \"formatted\".", "type": "string", "dimensionality": "scalar", "optional": true }
+      ]
+    }
+  ]
+}

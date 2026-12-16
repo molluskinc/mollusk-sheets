@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Mollusk Geocoder for Excel: add-in only manifest (XML), shared runtime.
+  Every URL is under https://geocoder.mollusk.io, the API's own origin, so the
+  add-in's calls to the API are same-origin (the API sends no CORS headers).
+  Before submission: replace the placeholder icons, check the version, and
+  validate with "npx office-addin-manifest validate manifest.xml".
+-->
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+           xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+           xsi:type="TaskPaneApp">
+  <Id>2c125c97-2201-4462-9dcb-eaeee18b1f81</Id>
+  <Version>0.1.0.0</Version>
+  <ProviderName>Mollusk, Inc.</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="Mollusk Geocoder"/>
+  <Description DefaultValue="Geocode US addresses and find the address at a coordinate, in formulas or a whole column at a time. Needs a Mollusk Geocoder API key."/>
+  <IconUrl DefaultValue="https://geocoder.mollusk.io/integrations/excel/assets/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://geocoder.mollusk.io/integrations/excel/assets/icon-64.png"/>
+  <SupportUrl DefaultValue="https://help.geocoder.mollusk.io"/>
+  <AppDomains>
+    <AppDomain>https://geocoder.mollusk.io</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Workbook"/>
+  </Hosts>
+  <Requirements>
+    <Sets DefaultMinVersion="1.1">
+      <Set Name="SharedRuntime" MinVersion="1.1"/>
+    </Sets>
+  </Requirements>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://geocoder.mollusk.io/integrations/excel/taskpane.html"/>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Workbook">
+        <Runtimes>
+          <Runtime resid="Taskpane.Url" lifetime="long"/>
+        </Runtimes>
+        <AllFormFactors>
+          <ExtensionPoint xsi:type="CustomFunctions">
+            <Script>
+              <SourceLocation resid="Functions.Script.Url"/>
+            </Script>
+            <Page>
+              <SourceLocation resid="Taskpane.Url"/>
+            </Page>
+            <Metadata>
+              <SourceLocation resid="Functions.Metadata.Url"/>
+            </Metadata>
+            <Namespace resid="Functions.Namespace"/>
+          </ExtensionPoint>
+        </AllFormFactors>
+        <DesktopFormFactor>
+          <GetStarted>
+            <Title resid="GetStarted.Title"/>
+            <Description resid="GetStarted.Description"/>
+            <LearnMoreUrl resid="GetStarted.LearnMoreUrl"/>
+          </GetStarted>
+          <FunctionFile resid="Taskpane.Url"/>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabData">
+              <Group id="Mollusk.Group">
+                <Label resid="Group.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16x16"/>
+                  <bt:Image size="32" resid="Icon.32x32"/>
+                  <bt:Image size="80" resid="Icon.80x80"/>
+                </Icon>
+                <Control xsi:type="Button" id="Mollusk.TaskpaneButton">
+                  <Label resid="TaskpaneButton.Label"/>
+                  <Supertip>
+                    <Title resid="TaskpaneButton.Label"/>
+                    <Description resid="TaskpaneButton.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16x16"/>
+                    <bt:Image size="32" resid="Icon.32x32"/>
+                    <bt:Image size="80" resid="Icon.80x80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>MolluskGeocoderPane</TaskpaneId>
+                    <SourceLocation resid="Taskpane.Url"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16x16" DefaultValue="https://geocoder.mollusk.io/integrations/excel/assets/icon-16.png"/>
+        <bt:Image id="Icon.32x32" DefaultValue="https://geocoder.mollusk.io/integrations/excel/assets/icon-32.png"/>
+        <bt:Image id="Icon.80x80" DefaultValue="https://geocoder.mollusk.io/integrations/excel/assets/icon-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="Functions.Script.Url" DefaultValue="https://geocoder.mollusk.io/integrations/excel/functions.js"/>
+        <bt:Url id="Functions.Metadata.Url" DefaultValue="https://geocoder.mollusk.io/integrations/excel/functions.json"/>
+        <bt:Url id="Taskpane.Url" DefaultValue="https://geocoder.mollusk.io/integrations/excel/taskpane.html"/>
+        <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://geocoder.mollusk.io/docs"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="Functions.Namespace" DefaultValue="MOLLUSK"/>
+        <bt:String id="GetStarted.Title" DefaultValue="Mollusk Geocoder is ready"/>
+        <bt:String id="Group.Label" DefaultValue="Mollusk"/>
+        <bt:String id="TaskpaneButton.Label" DefaultValue="Geocoder"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="GetStarted.Description" DefaultValue="Open Data &gt; Geocoder to save your API key, then use =MOLLUSK.GEOCODE(A2) or geocode a whole column."/>
+        <bt:String id="TaskpaneButton.Tooltip" DefaultValue="Save your API key and geocode a column of addresses."/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

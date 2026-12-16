@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <style>
+    body { font: 13px/1.45 Arial, sans-serif; color: #202124; margin: 12px; }
+    h2 { font-size: 14px; margin: 0 0 8px; }
+    section { margin-bottom: 18px; }
+    label { display: block; margin: 6px 0; }
+    input[type=password] { width: 100%; box-sizing: border-box; padding: 6px; }
+    button { margin: 6px 6px 0 0; padding: 6px 12px; cursor: pointer; }
+    button.primary { background: #1a73e8; color: #fff; border: 0; border-radius: 4px; }
+    button[disabled] { opacity: .5; cursor: default; }
+    .muted { color: #5f6368; font-size: 12px; }
+    .error { color: #c5221f; }
+    .bar { height: 8px; background: #e8eaed; border-radius: 4px; overflow: hidden; margin: 8px 0; }
+    .bar > div { height: 100%; width: 0; background: #1a73e8; transition: width .3s; }
+    #attribution { border-top: 1px solid #e8eaed; padding-top: 8px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body data-view="<?= view ?>">
+  <section id="settings">
+    <h2>API key</h2>
+    <div id="keyStatus" class="muted">Checking…</div>
+    <label>Paste a key (mgk_live_… or mgk_test_…)
+      <input type="password" id="keyInput" autocomplete="off" spellcheck="false">
+    </label>
+    <button class="primary" id="saveKey">Save key</button>
+    <button id="clearKey">Remove key</button>
+    <p class="muted">The key is kept in your own Google account's storage for this add-on (UserProperties).
+      Other people who use this spreadsheet do not see it and need their own key.</p>
+    <div id="keyMsg"></div>
+  </section>
+
+  <section id="geocode">
+    <h2>Geocode a column</h2>
+    <p class="muted">Select one column of addresses (or two columns: latitude, then longitude, to find addresses).
+      Results go in the columns to the right of the selection.</p>
+    <label><input type="checkbox" id="hasHeader" checked> The first selected row is a header</label>
+    <button class="primary" id="prepare">Use selection</button>
+    <div id="plan" class="hidden">
+      <p id="planText"></p>
+      <p id="overwriteText" class="error hidden">The columns to the right already hold data. Starting will overwrite it.</p>
+      <button class="primary" id="start">Start</button>
+      <button id="stop" disabled>Stop</button>
+    </div>
+    <div class="bar"><div id="progress"></div></div>
+    <div id="status" class="muted"></div>
+  </section>
+
+  <section id="attribution" class="muted">
+    Each record answered counts toward your plan (a blank cell or one already answered in the last 6 hours does not).
+    <div id="attributionText"></div>
+  </section>
+
+  <script>
+    var VIEW = document.body.getAttribute('data-view');
+    var job = null;
+    var running = false;
+    var stopRequested = false;
+    var totals = { written: 0, located: 0, sent: 0 };
+
+    function $(id) { return document.getElementById(id); }
+    function show(id, on) { $(id).classList.toggle('hidden', !on); }
+    function setStatus(text, isError) {
+      $('status').textContent = text;
+      $('status').className = isError ? 'error' : 'muted';
+    }
+    function call(fn, args) {
+      return new Promise(function (resolve, reject) {
+        var runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+        runner[fn].apply(runner, args || []);
+      });
+    }
+    function renderKey(s) {
+      $('keyStatus').textContent = s.set ? ('Key saved: ' + s.masked) : 'No key saved yet.';
+      if (s.problem) { $('keyStatus').textContent += ' ' + s.problem; }
+    }
+
+    $('saveKey').onclick = function () {
+      var key = $('keyInput').value;
+      $('keyMsg').textContent = '';
+      call('saveApiKey', [key]).then(function (s) {
+        $('keyInput').value = '';
+        renderKey(s);
+        $('keyMsg').textContent = 'Saved.';
+        $('keyMsg').className = 'muted';
+      }, function (e) { $('keyMsg').textContent = e.message; $('keyMsg').className = 'error'; });
+    };
+    $('clearKey').onclick = function () {
+      call('clearApiKey').then(renderKey);
+    };
+
+    $('prepare').onclick = function () {
+      setStatus('');
+      call('prepareJob', [{ hasHeader: $('hasHeader').checked }]).then(function (j) {
+        job = j;
+        var what = j.mode === 'geocode' ? 'addresses' : 'coordinates';
+        $('planText').textContent = j.rowCount.toLocaleString() + ' rows of ' + what + ' in ' + j.sheetName + '!' + j.a1 +
+          '. Results: ' + j.labels.join(', ') + '.';
+        show('overwriteText', j.overwrite);
+        show('plan', true);
+        $('progress').style.width = '0';
+      }, function (e) { setStatus(e.message, true); show('plan', false); });
+    };
+
+    $('stop').onclick = function () { stopRequested = true; $('stop').disabled = true; };
+
+    $('start').onclick = function () {
+      if (!job || running) return;
+      running = true;
+      stopRequested = false;
+      totals = { written: 0, located: 0, sent: 0 };
+      $('start').disabled = true; $('prepare').disabled = true; $('stop').disabled = false;
+      call('startJob', [job]).then(function () { step(0, job.chunkSize); }, finish);
+    };
+
+    function step(offset, size) {
+      if (stopRequested) return finish(null, 'Stopped. ' + summary());
+      setStatus('Working on rows ' + (offset + 1).toLocaleString() + '…');
+      call('processChunk', [job, offset, size]).then(function (r) {
+        if (r.status === 'wait') {
+          setStatus(r.message + ' Waiting ' + r.waitSeconds + ' s…');
+          return later(r.waitSeconds, function () { step(offset, size); });
+        }
+        totals.written += r.written || 0;
+        totals.located += r.located || 0;
+        totals.sent += r.sent || 0;
+        if (r.attribution && r.attribution.length) $('attributionText').textContent = 'Data: ' + r.attribution.join(' · ');
+        $('progress').style.width = Math.round(100 * r.nextOffset / job.rowCount) + '%';
+        if (r.status === 'error') return finish(new Error(r.message));
+        if (r.done) return finish(null, 'Done. ' + summary() + quota(r));
+        setStatus(summary() + quota(r));
+        later(r.waitSeconds, function () { step(r.nextOffset, r.chunkSize); });
+      }, finish);
+    }
+
+    function later(seconds, fn) { setTimeout(fn, Math.ceil((seconds || 0) * 1000)); }
+    function summary() {
+      return totals.written.toLocaleString() + ' rows written, ' + totals.located.toLocaleString() +
+        ' with a point; ' + totals.sent.toLocaleString() + ' sent to the API.';
+    }
+    function quota(r) {
+      return typeof r.quotaRemaining === 'number' ? ' Records left this month: ' + r.quotaRemaining.toLocaleString() + '.' : '';
+    }
+    function finish(err, text) {
+      running = false;
+      $('start').disabled = false; $('prepare').disabled = false; $('stop').disabled = true;
+      if (err) setStatus((err.message || String(err)) + ' ' + summary(), true);
+      else setStatus(text);
+    }
+
+    show('geocode', VIEW !== 'settings');
+    call('getKeyStatus').then(function (s) {
+      renderKey(s);
+      if (VIEW !== 'settings' && !s.set) setStatus('Save an API key first.', true);
+    });
+  </script>
+</body>
+</html>

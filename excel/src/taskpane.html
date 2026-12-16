@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mollusk Geocoder</title>
+  <!-- Office.js from Microsoft's CDN, as every add-in must load it. -->
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <script src="core.js"></script>
+  <script src="client.js"></script>
+  <script src="functions.js"></script>
+  <link rel="stylesheet" href="taskpane.css">
+</head>
+<body>
+  <section>
+    <h2>API key</h2>
+    <div id="keyStatus" class="muted">Checking…</div>
+    <label>Paste a key (mgk_live_… or mgk_test_…)
+      <input type="password" id="keyInput" autocomplete="off" spellcheck="false">
+    </label>
+    <button class="primary" id="saveKey">Save key</button>
+    <button id="clearKey">Remove key</button>
+    <p class="muted">The key is kept by this add-in on this device (OfficeRuntime.storage), not in the workbook.
+      People you share the workbook with need their own key.</p>
+    <div id="keyMsg"></div>
+  </section>
+
+  <section>
+    <h2>Geocode a column</h2>
+    <p class="muted">Select one column of addresses (or two columns: latitude, then longitude, to find addresses).
+      Results go in the columns to the right of the selection.</p>
+    <label><input type="checkbox" id="hasHeader" checked> The first selected row is a header</label>
+    <button class="primary" id="prepare">Use selection</button>
+    <div id="plan" class="hidden">
+      <p id="planText"></p>
+      <p id="overwriteText" class="error hidden">The columns to the right already hold data. Starting will overwrite it.</p>
+      <button class="primary" id="start">Start</button>
+      <button id="stop" disabled>Stop</button>
+    </div>
+    <div class="bar"><div id="progress"></div></div>
+    <div id="status" class="muted"></div>
+  </section>
+
+  <section class="muted" id="attribution">
+    Functions: <code>=MOLLUSK.GEOCODE(address, [fields])</code>, <code>=MOLLUSK.REVERSE(lat, lng, [fields])</code>.
+    Each record answered counts toward your plan (a blank cell or one already answered in this session does not).
+    <div id="attributionText"></div>
+  </section>
+  <script src="taskpane.js"></script>
+</body>
+</html>

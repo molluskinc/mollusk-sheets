@@ -1,0 +1,21 @@
+{
+  "name": "mollusk-sheets",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Mollusk Geocoder for Google Sheets and Excel",
+  "license": "MIT",
+  "scripts": {
+    "sync-core": "node scripts/sync-core.mjs",
+    "check-core": "node scripts/sync-core.mjs --check",
+    "check-manifests": "node scripts/check-manifests.mjs",
+    "test": "vitest run",
+    "ci": "npm run check-core && npm run check-manifests && npm test"
+  },
+  "devDependencies": {
+    "fast-xml-parser": "^4.5.1",
+    "vitest": "^2.1.9"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

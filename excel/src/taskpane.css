@@ -1,0 +1,14 @@
+body { font: 13px/1.45 "Segoe UI", Arial, sans-serif; color: #201f1e; margin: 12px; }
+h2 { font-size: 14px; margin: 0 0 8px; }
+section { margin-bottom: 18px; }
+label { display: block; margin: 6px 0; }
+input[type=password] { width: 100%; box-sizing: border-box; padding: 6px; }
+button { margin: 6px 6px 0 0; padding: 6px 12px; cursor: pointer; }
+button.primary { background: #0f6cbd; color: #fff; border: 0; border-radius: 4px; }
+button[disabled] { opacity: .5; cursor: default; }
+.muted { color: #605e5c; font-size: 12px; }
+.error { color: #a4262c; }
+.bar { height: 8px; background: #edebe9; border-radius: 4px; overflow: hidden; margin: 8px 0; }
+.bar > div { height: 100%; width: 0; background: #0f6cbd; transition: width .3s; }
+#attribution { border-top: 1px solid #edebe9; padding-top: 8px; }
+.hidden { display: none; }
