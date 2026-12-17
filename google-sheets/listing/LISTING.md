@@ -12,7 +12,7 @@ Turn addresses into latitude and longitude, and coordinates into addresses, righ
 
 You need a free Mollusk Geocoder account and API key: sign up at https://geocoder.mollusk.io/signup. Your key is stored in your own Google account's storage for this add-on; other people using the spreadsheet need their own key. Each record answered counts toward your plan.
 
-**Category:** Business tools (or Productivity)
+**Category:** Utilities (owner 2026-12-17; runner-up ERP and Logistics)
 **Languages:** English
 **Pricing:** Free with paid features (free plan; paid plans at https://geocoder.mollusk.io/pricing)
 **Links:** Terms https://geocoder.mollusk.io/legal/terms · Privacy https://geocoder.mollusk.io/legal/privacy · Support https://help.geocoder.mollusk.io · Website https://geocoder.mollusk.io
