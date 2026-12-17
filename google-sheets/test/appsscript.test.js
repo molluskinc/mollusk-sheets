@@ -73,7 +73,7 @@ function sandbox({ key = 'mgk_test_abc123', sheet = fakeSheet([]) } = {}) {
 
 describe('appsscript.json', () => {
   it('asks for exactly the three minimal scopes and allows only the API host', () => {
-    const m = JSON.parse(readFileSync(new URL('../appsscript.json', import.meta.url), 'utf8'));
+    const m = JSON.parse(readFileSync(new URL('../src/appsscript.json', import.meta.url), 'utf8'));
     expect(m.oauthScopes.sort()).toEqual([
       'https://www.googleapis.com/auth/script.container.ui',
       'https://www.googleapis.com/auth/script.external_request',

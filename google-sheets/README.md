@@ -55,9 +55,9 @@ npm test                 # unit tests (Node, no Google services)
 npx -y @google/clasp login --no-localhost   # owner's Google account; works on a machine without a browser
 cd google-sheets
 # once: create the project, then restore our manifest (create overwrites it) and use .clasp.json.example
-npx -y @google/clasp create --type sheets --title "Mollusk Geocoder" --rootDir . && git checkout appsscript.json
-# put the printed script ID into .clasp.json (copy of .clasp.json.example; rootDir ".")
-npx -y @google/clasp push --force   # uploads appsscript.json and src/*.js, src/*.html
+npx -y @google/clasp create --type sheets --title "Mollusk Geocoder" --rootDir src && git checkout src/appsscript.json
+# put the printed script ID into .clasp.json (copy of .clasp.json.example; rootDir "src", so file names in Apps Script are Sidebar, Code, ... without a folder)
+npx -y @google/clasp push --force   # uploads src/: appsscript.json, *.js, *.html
 ```
 
 Then open the bound spreadsheet, reload, and use **Extensions > Mollusk Geocoder**. For a test as an add-on:
