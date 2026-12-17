@@ -51,11 +51,13 @@ All three are *sensitive*, none *restricted*: Google's OAuth verification applie
 ```bash
 npm ci                   # at the repository root
 npm test                 # unit tests (Node, no Google services)
-npm i -g @google/clasp
-clasp login              # owner's Google account
+# no global install needed: use npx -y @google/clasp ...
+npx -y @google/clasp login --no-localhost   # owner's Google account; works on a machine without a browser
 cd google-sheets
-clasp create --type sheets --title "Mollusk Geocoder" --rootDir src   # once; or copy .clasp.json.example
-clasp push               # uploads src/ and appsscript.json
+# once: create the project, then restore our manifest (create overwrites it) and use .clasp.json.example
+npx -y @google/clasp create --type sheets --title "Mollusk Geocoder" --rootDir . && git checkout appsscript.json
+# put the printed script ID into .clasp.json (copy of .clasp.json.example; rootDir ".")
+npx -y @google/clasp push --force   # uploads appsscript.json and src/*.js, src/*.html
 ```
 
 Then open the bound spreadsheet, reload, and use **Extensions > Mollusk Geocoder**. For a test as an add-on:

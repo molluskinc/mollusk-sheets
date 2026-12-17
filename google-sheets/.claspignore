@@ -1,4 +1,4 @@
 **/**
 !appsscript.json
-!*.js
-!*.html
+!src/*.js
+!src/*.html

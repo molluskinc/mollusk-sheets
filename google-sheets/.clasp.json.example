@@ -1,5 +1,5 @@
 {
   "scriptId": "PASTE_THE_SCRIPT_ID_OF_THE_OWNER_ACCOUNT_PROJECT",
-  "rootDir": "src",
+  "rootDir": ".",
   "filePushOrder": ["src/Core.js", "src/Api.js"]
 }
