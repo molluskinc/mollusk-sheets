@@ -40,6 +40,9 @@ describe('keys', () => {
   it('accepts live and test keys, rejects others without echoing them', () => {
     expect(C.validateKey('mgk_live_abc123')).toBeNull();
     expect(C.validateKey(' mgk_test_abc123 ')).toBeNull();
+    // Real keys are mgk_live_<base64url payload>.<base64url signature> (owner 2026-12-17: a real key was refused).
+    expect(C.validateKey('mgk_live_eyJhIjoiYWNjdF8xIn0.Zm9vYmFyLWJhel9xdXg')).toBeNull();
+    expect(C.validateKey('mgk_live_abc.def.ghi')).toMatch(/does not look like/);
     expect(C.validateKey('')).toMatch(/No API key/);
     const msg = C.validateKey('sk_secret_value');
     expect(msg).toMatch(/does not look like/);

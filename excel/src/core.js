@@ -96,7 +96,7 @@ var MolluskCore = (function () {
   /** null when the key looks usable, else a message for the user. Never echoes the key. */
   function validateKey(key) {
     if (typeof key !== 'string' || key.trim() === '') return 'No API key is set. Open Extensions > Mollusk Geocoder > Settings and paste your key.';
-    if (!/^mgk_(live|test)_[A-Za-z0-9_-]+$/.test(key.trim())) return 'That does not look like a Mollusk API key (it starts with mgk_live_ or mgk_test_).';
+    if (!/^mgk_(live|test)_[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)?$/.test(key.trim())) return 'That does not look like a Mollusk API key (it starts with mgk_live_ or mgk_test_).';
     return null;
   }
 
