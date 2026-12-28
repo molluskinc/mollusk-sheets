@@ -11,7 +11,9 @@ An Editor add-on (Apps Script) for Google Sheets:
   never in the spreadsheet.
 
 `fields` is a comma-separated list of `lat`, `lon`, `formatted`, `code`, `accuracy`, `confidence`,
-`county_fips`, `parcel_id`, `mollusk_parcel_id`, `distance_m` and `notes`. A row without a point (NO_MATCH,
+`county_fips`, `parcel_id`, `mollusk_parcel_id`, `distance_m`, `notes` and `h3` (the H3 cell at resolution 15 of
+the point, 15 lower-case hex digits). The sidebar's geocode columns are Latitude, Longitude, Matched address, Match
+code, Accuracy, Confidence and, last, H3 cell. A row without a point (NO_MATCH,
 AMBIGUOUS, ...) shows its match code in its first cell unless `code` is one of the fields.
 
 Answers are cached for 6 hours per user (`CacheService`), so recalculation and repeated addresses do not spend

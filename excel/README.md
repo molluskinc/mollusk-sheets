@@ -9,7 +9,8 @@ An Office add-in for Excel (Windows, Mac, Excel on the web):
   two columns, latitude then longitude) through the bulk endpoint, paced by the key's rate, with progress.
 
 `fields` works as in the Google Sheets add-on: `lat`, `lon`, `formatted`, `code`, `accuracy`, `confidence`,
-`county_fips`, `parcel_id`, `mollusk_parcel_id`, `distance_m`, `notes`.
+`county_fips`, `parcel_id`, `mollusk_parcel_id`, `distance_m`, `notes`, `h3`. The task pane's geocode columns are
+Latitude, Longitude, Matched address, Match code, Accuracy, Confidence and, last, H3 cell.
 
 The key is kept with `OfficeRuntime.storage` (per user and device, for this add-in; never in the workbook).
 Answers are cached in memory for the session (up to 6 hours).

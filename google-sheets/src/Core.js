@@ -40,20 +40,23 @@ var MolluskCore = (function () {
     parcel_id: function (a) { return a.parcel_id || ''; },
     mollusk_parcel_id: function (a) { return a.mollusk_parcel_id || ''; },
     distance_m: function (a) { return typeof a.distance_m === 'number' ? a.distance_m : ''; },
-    notes: function (a) { return a.notes && a.notes.length ? a.notes.join(' ') : ''; }
+    notes: function (a) { return a.notes && a.notes.length ? a.notes.join(' ') : ''; },
+    // The H3 (v4) cell at resolution 15 of the point, 15 lower-case hex digits; only with a point.
+    h3: function (a) { return isLocated(a) && a.h3 ? a.h3 : ''; }
   };
   var FIELD_ALIASES = { lng: 'lon', long: 'lon', longitude: 'lon', latitude: 'lat', address: 'formatted', match: 'code' };
 
   var DEFAULT_GEOCODE_FIELDS = ['lat', 'lon'];
   var DEFAULT_REVERSE_FIELDS = ['formatted'];
 
-  // Columns the bulk sidebar / task pane writes next to the input.
-  var BULK_GEOCODE_FIELDS = ['lat', 'lon', 'formatted', 'code', 'accuracy', 'confidence'];
+  // Columns the bulk sidebar / task pane writes next to the input. New columns go only at the end:
+  // users' sheets read these by position.
+  var BULK_GEOCODE_FIELDS = ['lat', 'lon', 'formatted', 'code', 'accuracy', 'confidence', 'h3'];
   var BULK_REVERSE_FIELDS = ['formatted', 'code', 'accuracy', 'distance_m'];
   var FIELD_LABELS = {
     lat: 'Latitude', lon: 'Longitude', formatted: 'Matched address', code: 'Match code',
     accuracy: 'Accuracy', confidence: 'Confidence', county_fips: 'County FIPS', parcel_id: 'Parcel ID',
-    mollusk_parcel_id: 'Mollusk parcel ID', distance_m: 'Distance (m)', notes: 'Notes'
+    mollusk_parcel_id: 'Mollusk parcel ID', distance_m: 'Distance (m)', notes: 'Notes', h3: 'H3 cell'
   };
 
   function isLocated(answer) {
@@ -144,19 +147,21 @@ var MolluskCore = (function () {
   /** The smaller answer kept in caches: only what the fields can show. */
   function compactAnswer(answer) {
     var out = { code: answer.code };
-    var keep = ['accuracy', 'lat', 'lon', 'confidence', 'county_fips', 'parcel_id', 'mollusk_parcel_id', 'distance_m', 'notes'];
+    var keep = ['accuracy', 'lat', 'lon', 'confidence', 'county_fips', 'parcel_id', 'mollusk_parcel_id', 'distance_m', 'notes', 'h3'];
     for (var i = 0; i < keep.length; i++) if (answer[keep[i]] !== undefined) out[keep[i]] = answer[keep[i]];
     if (answer.address && answer.address.formatted) out.address = { formatted: answer.address.formatted };
     return out;
   }
 
+  // The cache-key prefixes carry a version: bump them when compactAnswer keeps a new field, so answers
+  // cached without it are not reused (g2/r2: h3, 2026-12-28).
   /** Text to hash for a cache key. Case-folded: the API reads addresses case-insensitively. */
   function geocodeCacheMaterial(address) {
-    return 'g1|' + normalizeAddress(address).toLowerCase();
+    return 'g2|' + normalizeAddress(address).toLowerCase();
   }
   function reverseCacheMaterial(lat, lon) {
     // 6 decimals is about 0.1 m; finer differences do not change the answer.
-    return 'r1|' + Number(lat).toFixed(6) + ',' + Number(lon).toFixed(6);
+    return 'r2|' + Number(lat).toFixed(6) + ',' + Number(lon).toFixed(6);
   }
 
   /** Items per bulk call: at most two seconds of the key's rate, so the call never waits (429). */

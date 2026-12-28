@@ -204,7 +204,7 @@ describe('column job', () => {
     const job = s.ctx.prepareJob({ hasHeader: true });
     expect(job.rowCount).toBe(47);
     s.ctx.startJob(job);
-    expect(sheet.grid[0].slice(1, 7)).toEqual(['Latitude', 'Longitude', 'Matched address', 'Match code', 'Accuracy', 'Confidence']);
+    expect(sheet.grid[0].slice(1, 8)).toEqual(['Latitude', 'Longitude', 'Matched address', 'Match code', 'Accuracy', 'Confidence', 'H3 cell']);
     let offset = 0;
     let size = job.chunkSize;
     const sizes = [];
@@ -221,8 +221,10 @@ describe('column job', () => {
     expect(sizes[1]).toBe(20); // then 2 s of the key's 10/s
     expect(sizes.reduce((a, b) => a + b, 0)).toBe(47);
     expect(sheet.grid[1][4]).toBe('OK');
+    expect(sheet.grid[1][7]).toMatch(/^[0-9a-f]{15}$/);
     expect(sheet.grid[46].slice(1, 5)).toEqual(['', '', '', 'NO_MATCH']);
-    expect(sheet.grid[47].slice(1, 7)).toEqual(['', '', '', '', '', '']);
+    expect(sheet.grid[46][7]).toBe('');
+    expect(sheet.grid[47].slice(1, 8)).toEqual(['', '', '', '', '', '', '']);
     expect(s.api.calls.every((c) => c.body.addresses.length <= 20)).toBe(true);
   });
 
