@@ -10,7 +10,7 @@
  * point shows its match code (NO_MATCH, AMBIGUOUS, ...) in the first cell.
  *
  * @param {string|Array<Array<string>>} address One address on one line, or a range of them.
- * @param {string} [fields] Optional. Comma-separated: lat, lon, formatted, code, accuracy, confidence, county_fips, parcel_id, mollusk_parcel_id, notes. Default "lat,lon".
+ * @param {string} [fields] Optional. Comma-separated: lat, lon, formatted, code, accuracy, confidence, county_fips, parcel_id, mollusk_parcel_id, notes, h3. Default "lat,lon".
  * @return One row of values for each address.
  * @customfunction
  */
@@ -27,7 +27,7 @@ function MOLLUSK_GEOCODE(address, fields) {
  *
  * @param {number|Array<Array<number>>} lat Latitude, or a range of latitudes.
  * @param {number|Array<Array<number>>} lng Longitude, or a range of longitudes of the same size.
- * @param {string} [fields] Optional. Comma-separated: formatted, code, accuracy, distance_m, lat, lon, county_fips, parcel_id, mollusk_parcel_id, notes. Default "formatted".
+ * @param {string} [fields] Optional. Comma-separated: formatted, code, accuracy, distance_m, lat, lon, county_fips, parcel_id, mollusk_parcel_id, notes, h3. Default "formatted".
  * @return One row of values for each coordinate.
  * @customfunction
  */

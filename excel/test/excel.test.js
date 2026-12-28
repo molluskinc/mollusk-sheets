@@ -139,8 +139,9 @@ describe('planJob and processChunk', () => {
       if (r.done) break;
     }
     expect(Object.keys(written)).toHaveLength(25);
-    expect(written[0]).toHaveLength(6);
+    expect(written[0]).toHaveLength(7);
     expect(written[0][3]).toBe('OK');
+    expect(written[0][6]).toMatch(/^[0-9a-f]{15}$/);
     expect(api.calls.map((x) => x.body.addresses.length)).toEqual([10, 8, 7]);
     expect(waits).toEqual([2.5, 2, 1.75]);
   });

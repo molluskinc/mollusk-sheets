@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const C = require('../shared/mollusk-core.js');
 
-const ok = { code: 'OK', accuracy: 'rooftop', lat: 30.0002, lon: -139.999, confidence: 0.95, address: { formatted: '10 Main St, Springfield, ZZ 00001' }, notes: ['zip_corrected'] };
+const ok = { code: 'OK', accuracy: 'rooftop', lat: 30.0002, lon: -139.999, confidence: 0.95, h3: '8f364267116ab00', address: { formatted: '10 Main St, Springfield, ZZ 00001' }, notes: ['zip_corrected'] };
 const noMatch = { code: 'NO_MATCH', confidence: 0 };
 
 describe('normalizeAddress', () => {
@@ -65,10 +65,21 @@ describe('fields and rows', () => {
     expect(C.parseFields('Latitude, lng ; address', ['lat'])).toEqual(['lat', 'lon', 'formatted']);
     expect(C.parseFields(['code'], ['lat'])).toEqual(['code']);
     expect(() => C.parseFields('lat,elevation', ['lat'])).toThrow(/Unknown field "elevation"/);
+    expect(C.parseFields('lat, lon, H3', ['lat'])).toEqual(['lat', 'lon', 'h3']);
   });
   it('maps a located answer', () => {
     expect(C.answerToRow(ok, ['lat', 'lon', 'formatted', 'code', 'accuracy', 'confidence', 'notes']))
       .toEqual([30.0002, -139.999, '10 Main St, Springfield, ZZ 00001', 'OK', 'rooftop', 0.95, 'zip_corrected']);
+    expect(C.answerToRow(ok, ['lat', 'lon', 'h3'])).toEqual([30.0002, -139.999, '8f364267116ab00']);
+  });
+  it('gives h3 only with a point', () => {
+    expect(C.answerToRow(noMatch, ['code', 'h3'])).toEqual(['NO_MATCH', '']);
+    expect(C.answerToRow({ code: 'APPROXIMATE', confidence: 0.5 }, ['code', 'h3'])).toEqual(['APPROXIMATE', '']);
+    expect(C.FIELD_LABELS.h3).toBe('H3 cell');
+  });
+  it('adds new bulk columns only at the end', () => {
+    expect(C.BULK_GEOCODE_FIELDS).toEqual(['lat', 'lon', 'formatted', 'code', 'accuracy', 'confidence', 'h3']);
+    expect(C.BULK_REVERSE_FIELDS).toEqual(['formatted', 'code', 'accuracy', 'distance_m']);
   });
   it('puts the code first when there is no point and code is not asked for', () => {
     expect(C.answerToRow(noMatch, ['lat', 'lon'])).toEqual(['NO_MATCH', '']);
@@ -81,8 +92,12 @@ describe('fields and rows', () => {
   });
   it('compacts answers for the cache', () => {
     const c = C.compactAnswer(Object.assign({ index: 3, id: 'x', corrections: [], candidates: [] }, ok));
-    expect(c).toEqual({ code: 'OK', accuracy: 'rooftop', lat: 30.0002, lon: -139.999, confidence: 0.95, notes: ['zip_corrected'], address: { formatted: ok.address.formatted } });
-    expect(C.answerToRow(c, ['lat', 'formatted'])).toEqual([30.0002, ok.address.formatted]);
+    expect(c).toEqual({ code: 'OK', accuracy: 'rooftop', lat: 30.0002, lon: -139.999, confidence: 0.95, h3: '8f364267116ab00', notes: ['zip_corrected'], address: { formatted: ok.address.formatted } });
+    expect(C.answerToRow(c, ['lat', 'formatted', 'h3'])).toEqual([30.0002, ok.address.formatted, '8f364267116ab00']);
+  });
+  it('does not reuse answers cached before h3 (their keys changed)', () => {
+    expect(C.geocodeCacheMaterial('10 Main St')).toBe('g2|10 main st');
+    expect(C.reverseCacheMaterial(30, -97)).toBe('r2|30.000000,-97.000000');
   });
 });
 
